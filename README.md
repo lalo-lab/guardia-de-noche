@@ -7,7 +7,7 @@ Contiene sangre y sustos. No es material médico.
 ## Controles
 
 - Ordenador: WASD y ratón, clic derecho para apuntar, clic izquierdo para disparar, 1, 2 y 3 para cambiar de fármaco, R para recargar, E para usar, Mayús para correr, F para la linterna.
-- Móvil: pulgar izquierdo para moverte y derecho para mirar. El giroscopio se activa en el menú.
+- Móvil: pulgar izquierdo para moverte (a fondo, corres) y derecho para mirar. El giroscopio se activa en el menú.
 
 ## Licencias de terceros
 
