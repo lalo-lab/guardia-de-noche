@@ -13,3 +13,6 @@ Contiene sangre y sustos. No es material médico.
 
 - three.js: MIT, `lib/LICENSE-three.txt`
 - Personajes y animaciones de Microsoft Rocketbox, modificados: MIT, `lib/LICENSE-rocketbox.txt`
+- meshoptimizer: MIT, `lib/LICENSE-meshopt.txt`
+
+Las texturas y las escenas de vídeo se han creado con herramientas de IA.

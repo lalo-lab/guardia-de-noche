@@ -1,6 +1,7 @@
 // Motor: carga, materiales con luz precalculada, posproceso y calidad
 import * as T from './lib/three.module.min.js';
 import{GLTFLoader}from'./lib/GLTFLoader.js';
+import{MeshoptDecoder}from'./lib/meshopt_decoder.js';
 import{clone as clona}from'./lib/SkeletonUtils.js';
 import{EffectComposer}from'./lib/EffectComposer.js';
 import{RenderPass}from'./lib/RenderPass.js';
@@ -42,7 +43,7 @@ export let N=null;
 const bin=async n=>{const r=await fetch('a/'+n+'.json');if(!r.ok)throw Error('No cargó '+n);const s=atob((await r.json()).b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
 const datos=pr(Promise.all([fetch('a/nivel.json').then(r=>r.json()),bin('nivel_g')]));
 const ani=pr(fetch('a/anim.json').then(r=>r.json()));
-const GL=new GLTFLoader,mods={};export const QUIEN=['heroe','jefe','pac','pac2','pac3','enf'];
+const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),mods={};export const QUIEN=['heroe','jefe','pac','pac2','pac3','enf'];
 for(const q of QUIEN)mods[q]=pr(bin(q).then(b=>GL.parseAsync(b,'')));
 M.lm={value:tex('lm',true,false,1)};M.lm.value.generateMipmaps=false;M.lm.value.minFilter=T.LinearFilter;
 const mug=tex('mugre'),mugn=tex('mugre_n',false),car=tex('carteles',true,false),san=tex('sangre',true,false);

@@ -15,8 +15,10 @@ export function brazo(h,L,tg,polo,w=1){const A=h.hue[L+'_UpperArm'],F=h.hue[L+'_
 const m1=new T.Matrix4,m2=new T.Matrix4,x1=V(),y1=V(),z1=V(),x2=V(),y2=V(),z2=V();
 const base=(m,x,y,z,fw,up)=>{z.copy(fw).normalize();x.crossVectors(up,z).normalize();y.crossVectors(z,x);return m.makeBasis(x,y,z)};
 // orienta la mano: dedos hacia df, pulgar hacia dp; cierra los dedos
-export function mano(h,L,df,dp,cie=1.1){const H=h.hue[L+'_Hand'],D2=h.hue[L+'_Finger2'],D0=h.hue[L+'_Finger0'];pos(H,a);pos(D2,b).sub(a);pos(D0,c).sub(a);base(m1,x1,y1,z1,b,c);base(m2,x2,y2,z2,df,dp);m1.transpose();m2.multiply(m1);giraW(H,q2.setFromRotationMatrix(m2));
-  if(cie){const s=L=='R'?1:-1;d.copy(dp).normalize();for(let i=1;i<5;i++){for(const k of['','1','2']){const o=h.hue[L+'_Finger'+i+k];o&&giraEje(o,d,s*cie*(k==''?.8:1))}}}}
+const hq=Qn();
+export function mano(h,L,df,dp,cie=1.1,w=1){const H=h.hue[L+'_Hand'],D2=h.hue[L+'_Finger2'],D0=h.hue[L+'_Finger0'];pos(H,a);pos(D2,b).sub(a);pos(D0,c).sub(a);base(m1,x1,y1,z1,b,c);base(m2,x2,y2,z2,df,dp);m1.transpose();m2.multiply(m1);if(w>.01){hq.copy(H.quaternion);giraW(H,q2.setFromRotationMatrix(m2));if(w<1){q2.copy(H.quaternion);H.quaternion.copy(hq).slerp(q2,w);H.updateMatrixWorld(true)}}
+  pos(H,a);pos(D0,c).sub(a);pos(D2,b).sub(a);base(m1,x1,y1,z1,b,c);
+  if(cie){const s=L=='R'?1:-1;d.copy(y1).normalize();for(let i=1;i<5;i++){for(const k of['','1','2']){const o=h.hue[L+'_Finger'+i+k];o&&giraEje(o,d,s*cie*(k==''?.8:1))}}}}
 // ---- caída física (Verlet)
 const PT=['Pelvis','Neck','Head','L_UpperArm','R_UpperArm','L_Forearm','R_Forearm','L_Hand','R_Hand','L_Thigh','R_Thigh','L_Calf','R_Calf','L_Foot','R_Foot'];
 const RA=[.13,.08,.12,.07,.07,.05,.05,.05,.05,.11,.11,.07,.07,.06,.06];

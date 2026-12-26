@@ -1,2 +1,3 @@
 three.js: MIT (LICENSE-three.txt)
 Personajes y animaciones: Microsoft Rocketbox Avatar Library, MIT (LICENSE-rocketbox.txt). Texturas y esqueletos modificados.
+meshoptimizer: MIT (LICENSE-meshopt.txt).
