@@ -69,14 +69,22 @@ export function crea(q){const g=clona(mods[q].v),u={value:Array.from({length:6},
   h.mez=new T.AnimationMixer(g);h.acc={};return h}
 export const accion=(h,n)=>h.acc[n]??=(()=>{const a=h.mez.clipAction(CL[n]);a.play();a.setEffectiveWeight(0);return a})();
 function b64(s,C){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new C(a.buffer)}
+// ---- plantas: la geometría y la luz se cambian enteras
+export let nv=1;const mundo=[],crudo={};
+function alza(j,bin){for(const m of mundo){S.remove(m);m.geometry.dispose()}mundo.length=0;N=j;
+  for(const n in j.m){const d=j.m[n],g=new T.BufferGeometry,at=(k,C,s,no)=>d[k]&&new T.BufferAttribute(new C(bin,d[k][0],d[k][1]),s,no);g.setAttribute('position',at('p',Float32Array,3));g.setAttribute('normal',at('n',Int8Array,3,true));g.setAttribute('uv',at('u',Float32Array,2));if(d.l)g.setAttribute('l',at('l',Float32Array,2));if(d.c){g.setAttribute('color',at('c',Uint8Array,3,true));g.setAttribute('luz',at('z',Uint8Array,3,true))}g.setIndex(at('i',Uint32Array,1));
+    const m=new T.Mesh(g,MT[n]);m.name=n;m.matrixAutoUpdate=false;const opa=!['sangre','lampara','pantalla','rotulo','noche','papel','cartel'].includes(n);m.castShadow=opa&&!['suelo','techo'].includes(n);m.receiveShadow=!['lampara','pantalla','rotulo','noche'].includes(n);if(n=='sangre')m.renderOrder=1;S.add(m);mundo.push(m)}
+}
+const suelta_=(n,lm)=>new Promise((ok,no)=>new T.ImageLoader().load('a/'+n+'.webp',i=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;if(lm){t.generateMipmaps=false;t.minFilter=T.LinearFilter}else t.anisotropy=8;t.needsUpdate=true;ok(t)},undefined,()=>no(Error('No cargó '+n))));
+export const precarga=n=>crudo[n]??=Promise.all([fetch(`a/nivel${n}.json`).then(r=>r.json()),bin(`nivel${n}_g`),suelta_('lm'+n,1),suelta_('carteles'+n)]).catch(e=>{crudo[n]=null;throw e});
+export async function nivel(n){const[j,b,lm,ca]=await precarga(n);alza(j,b);M.lm.value=lm;for(const k of['cartel','pantalla','rotulo'])MT[k].map=ca;for(const a of act){a.l=null;a.w=0}nv=n}
 export async function carga(av){const iv=setInterval(()=>av(prog.n/prog.t),60);
   try{const[j,bin]=await datos;N=j;for(const q in mods)mods[q].v=(await mods[q]).scene;const A=await ani;
   for(const n in A){const c=A[n];let L=Math.min(c.n,120);const tm=Array.from({length:L},(_,i)=>i*c.dt),tr=[];
     for(const k in c.t){const[b,p]=k.split('|'),nm=b.replace(/ /g,'_');if(/Nub/.test(nm))continue;if(p=='q'){const i=b64(c.t[k],Int16Array),f=new Float32Array(L*4);for(let x=0;x<L*4;x++)f[x]=i[x]/32767;tr.push(new T.QuaternionKeyframeTrack(nm+'.quaternion',tm,f))}
       else if(b=='Bip01'){const f=b64(c.t[k],Float32Array).slice(0,L*3),z0=f[2],zf=f[L*3-1];for(let x=0;x<L;x++){f[x*3]*=1;f[x*3+2]-=z0+(zf-z0)*x/(L-1)}tr.push(new T.VectorKeyframeTrack(nm+'.position',tm,f))}}
     CL[n]=new T.AnimationClip(n,tm[L-1],tr)}
-  for(const n in j.m){const d=j.m[n],g=new T.BufferGeometry,at=(k,C,s,no)=>d[k]&&new T.BufferAttribute(new C(bin,d[k][0],d[k][1]),s,no);g.setAttribute('position',at('p',Float32Array,3));g.setAttribute('normal',at('n',Int8Array,3,true));g.setAttribute('uv',at('u',Float32Array,2));if(d.l)g.setAttribute('l',at('l',Float32Array,2));if(d.c){g.setAttribute('color',at('c',Uint8Array,3,true));g.setAttribute('luz',at('z',Uint8Array,3,true))}g.setIndex(at('i',Uint32Array,1));
-    const m=new T.Mesh(g,MT[n]);m.name=n;m.matrixAutoUpdate=false;const opa=!['sangre','lampara','pantalla','rotulo','noche','papel','cartel'].includes(n);m.castShadow=opa&&!['suelo','techo'].includes(n);m.receiveShadow=!['lampara','pantalla','rotulo','noche'].includes(n);if(n=='sangre')m.renderOrder=1;S.add(m)}
+  crudo[1]=[j,bin,M.lm.value,MT.cartel.map];alza(j,bin);
   await Promise.all(cola)}finally{clearInterval(iv)}av(1)}
 // ---- sondas
 const ZE=Array.from({length:18},()=>0);

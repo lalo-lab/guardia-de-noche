@@ -46,6 +46,7 @@ const F={
  lejos:p=>{const o=sal(p,1.4,1);voz(o,N(),2.4,170,.5,.4,1.3)},
  olfa:p=>{const o=sal(p,.6,.5),t=N();for(let i=0;i<3;i++)rui(o,t+i*.24,.15,1700+i*250,1.6,.7,'bandpass',2600,.05)},
  taladro:p=>{const o=sal(p,.55,.6),t=N();ton(o,t,1.1,140,430,.35,'sawtooth',.08);rui(o,t,1.1,3300,1.5,.35,'bandpass',4600,.1)},
+ fuga:p=>rui(sal(p,.5,.4),N(),1.5,5200,.6,.5,'bandpass',4600,.4),
  bip:v=>ton(sal(null,.05*v,.3),N(),.09,880,880,1),
  respira:v=>{const o=sal(null,.12*v,.2),t=N();rui(o,t,.8,1300,.8,.6,'bandpass',1900,.35);rui(o,t+1,1,900,.8,.6,'bandpass',500,.3)},
  plano:()=>ton(sal(null,.10,.6),N(),3.5,880,880,1),
