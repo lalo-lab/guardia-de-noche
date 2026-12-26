@@ -16,3 +16,4 @@ Contiene sangre y sustos. No es material médico.
 - meshoptimizer: MIT, `lib/LICENSE-meshopt.txt`
 
 Las texturas y las escenas de vídeo se han creado con herramientas de IA.
+- Barlow Condensed: SIL OFL 1.1, `lib/LICENSE-barlow.txt`

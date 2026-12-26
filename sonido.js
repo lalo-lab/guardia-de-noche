@@ -54,3 +54,6 @@ const F={
 };
 export function s(n,...a){if(!C||!on||C.state!='running')return;try{F[n](...a)}catch(e){console.warn(n,e)}}
 export const tension=v=>{if(am&&C)am.gain.setTargetAtTime(.8+v*1.4,N(),1.2)};
+
+// app o pestaña en segundo plano
+export const duerme=x=>{try{C&&(x?C.suspend():C.resume())}catch{}};

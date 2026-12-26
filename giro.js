@@ -1,7 +1,7 @@
 // Giroscopio: convierte el movimiento del teléfono en giros de cámara
 import{T}from'./motor.js';
-const LS='guardia-giro',q=new T.Quaternion,ant=new T.Quaternion,d=new T.Quaternion,eu=new T.Euler,ej=new T.Quaternion,X90=new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),Z=new T.Vector3(0,0,1),ra=Math.PI/180;
-export const giro={modo:2,sens:1,vivo:false,yaw:0,pit:0,estado:'sin pedir'};
+const LS='guardia-giro2',q=new T.Quaternion,ant=new T.Quaternion,d=new T.Quaternion,eu=new T.Euler,ej=new T.Quaternion,X90=new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),Z=new T.Vector3(0,0,1),ra=Math.PI/180;
+export const giro={modo:1,sens:1,vivo:false,yaw:0,pit:0,estado:'sin pedir'};
 export const MODOS=['no','al apuntar','siempre'],SENS=[['baja',.8],['media',1.4],['alta',2.2]];
 try{const c=JSON.parse(localStorage.getItem(LS));if(c){giro.modo=c.modo;giro.sens=c.sens}}catch{}
 export const recuerda=()=>{try{localStorage.setItem(LS,JSON.stringify({modo:giro.modo,sens:giro.sens}))}catch{}};

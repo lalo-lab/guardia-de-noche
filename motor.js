@@ -1,7 +1,7 @@
 // Motor: carga, materiales con luz precalculada, posproceso y calidad
 import * as T from './lib/three.module.min.js';
 import{GLTFLoader}from'./lib/GLTFLoader.js';
-import{MeshoptDecoder}from'./lib/meshopt_decoder.js';
+import{MeshoptDecoder}from'./lib/meshopt_decoder.js';import{MeshoptSimplifier as SIM}from'./lib/meshopt_simplifier.js';
 import{clone as clona}from'./lib/SkeletonUtils.js';
 import{EffectComposer}from'./lib/EffectComposer.js';
 import{RenderPass}from'./lib/RenderPass.js';
@@ -63,9 +63,14 @@ const base={};
 function matP(q){if(base[q])return base[q];const b={};for(const p of['body','head'])b[p]={map:gx(q+'_'+p),normalMap:gn(q+'_'+p+'_n'),roughnessMap:gn(q+'_'+p+'_r')};if(q!='pac'){b.extra={map:gx(q+'_extra')};if(q=='heroe'||q=='jefe')b.extra.normalMap=gn(q+'_extra_n')}return base[q]=b}
 for(const q of QUIEN)matP(q);
 export const CL={};
+// ---- detalle: tres versiones de cada malla que comparten vértices; se cambia solo la lista de triángulos
+function detalles(g,heroe){if(g.userData.det)return g.userData.det;const P=g.attributes.position,I=g.index,n=I.count,p=new Float32Array(P.count*3),ix=new Uint32Array(n);for(let i=0;i<P.count;i++){p[i*3]=P.getX(i);p[i*3+1]=P.getY(i);p[i*3+2]=P.getZ(i)}for(let i=0;i<n;i++)ix[i]=I.getX(i);
+  const haz=(k,er)=>{const o=new T.BufferGeometry;for(const a in g.attributes)o.setAttribute(a,g.attributes[a]);const[r]=SIM.simplify(ix,p,3,Math.floor(n*k/3)*3,er);o.setIndex(new T.BufferAttribute(P.count<65536?Uint16Array.from(r):r,1));return o};
+  const k=heroe&&n>9e4?.4:1;return g.userData.det=[k<1?haz(k,.004):g,haz(.45*k,.01),haz(.2*k,.03)]}
+export function detalle(h,n){if(h.det===n)return;h.det=n;for(const m of h.mallas)m.geometry=m.userData.det[n]}
 export function crea(q){const g=clona(mods[q].v),u={value:Array.from({length:6},()=>new T.Vector3)},r=new T.Group;r.add(g);const h={g:r,u,q,hue:{},mallas:[]};
   g.traverse(o=>{if(o.isBone||o.name=='Bip01')h.hue[o.name.replace(/^Bip01_?/,'')||'raiz']=o;if(o.isSkinnedMesh){const p=/head/.test(o.material.name)?'head':/body/.test(o.material.name)?'body':'extra';const b=matP(q)[p],piel=p!='extra'&&q!='heroe';
-    o.material=personaje(new T.MeshStandardMaterial({...b,roughness:1,metalness:0,...(p=='extra'?{roughness:.85,side:T.DoubleSide,...(q=='heroe'||q=='jefe'?{}:{alphaTest:.35})}:{})}),u);o.userData.p=p;o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;h.mallas.push(o)}});
+    o.material=personaje(new T.MeshStandardMaterial({...b,roughness:1,metalness:0,...(p=='extra'?{roughness:.85,side:T.DoubleSide,...(q=='heroe'||q=='jefe'?{}:{alphaTest:.35})}:{})}),u);o.userData.p=p;o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.userData.det=detalles(o.geometry,q=='heroe');h.mallas.push(o)}});detalle(h,0);
   h.mez=new T.AnimationMixer(g);h.acc={};return h}
 export const accion=(h,n)=>h.acc[n]??=(()=>{const a=h.mez.clipAction(CL[n]);a.play();a.setEffectiveWeight(0);return a})();
 function b64(s,C){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new C(a.buffer)}
@@ -85,7 +90,7 @@ export async function carga(av){const iv=setInterval(()=>av(prog.n/prog.t),60);
       else if(b=='Bip01'){const f=b64(c.t[k],Float32Array).slice(0,L*3),z0=f[2],zf=f[L*3-1];for(let x=0;x<L;x++){f[x*3]*=1;f[x*3+2]-=z0+(zf-z0)*x/(L-1)}tr.push(new T.VectorKeyframeTrack(nm+'.position',tm,f))}}
     CL[n]=new T.AnimationClip(n,tm[L-1],tr)}
   crudo[1]=[j,bin,M.lm.value,MT.cartel.map];alza(j,bin);
-  await Promise.all(cola)}finally{clearInterval(iv)}av(1)}
+  await Promise.all([...cola,SIM.ready])}finally{clearInterval(iv)}av(1)}
 // ---- sondas
 const ZE=Array.from({length:18},()=>0);
 export function ambiente(x,z,u,k=1){const c=N.son,fx=x-.5,fz=z-.5,i0=Math.floor(fx),j0=Math.floor(fz);let w=0;const s=ZE.fill(0);
