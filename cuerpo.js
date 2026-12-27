@@ -39,3 +39,9 @@ export class Caida{constructor(h,emp,choca,k=1){this.h=h;this.t=0;this.choca=cho
     const H=h.hue,P=this.p;const s=(x,y,v)=>apunta(H[x],H[y],d.copy(v));// extremidades
     s('Neck','Head',P[2]);for(const[L,i]of[['L',0],['R',1]]){s(L+'_UpperArm',L+'_Forearm',P[5+i]);s(L+'_Forearm',L+'_Hand',P[7+i]);s(L+'_Thigh',L+'_Calf',P[11+i]);s(L+'_Calf',L+'_Foot',P[13+i])}}
 }
+// avanza la animación partiendo de la pose limpia: un hueso con pista constante no lo reescribe el mezclador y los giros añadidos se acumularían
+export function anima(h,dt){const H=h.hue,L=h.lim;if(L)for(const n in L)H[n].quaternion.copy(L[n]);h.mez.update(dt);const l=h.lim??={};for(const n in H)(l[n]??=Qn()).copy(H[n].quaternion)}
+// cosas clavadas o agarradas: siguen al hueso sin colgar de él, siempre a tamaño real
+const gp=V(),gq=Qn(),ge=V();
+export function pega(g,b){b.updateWorldMatrix(true,false);b.matrixWorld.decompose(gp,gq,ge);gq.normalize().invert();g.userData.peg={b,p:g.position.clone().sub(gp).applyQuaternion(gq),q:gq.clone().multiply(g.quaternion)}}
+export function siguePeg(g,vis){const k=g.userData.peg;if(!k)return;k.b.matrixWorld.decompose(gp,gq,ge);gq.normalize();g.position.copy(k.p).applyQuaternion(gq).add(gp);g.quaternion.copy(gq).multiply(k.q);g.scale.set(1,1,1);g.visible=vis}
