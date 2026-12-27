@@ -8,7 +8,7 @@ import{RenderPass}from'./lib/RenderPass.js';
 import{ShaderPass}from'./lib/ShaderPass.js';
 import{UnrealBloomPass}from'./lib/UnrealBloomPass.js';
 export{T,clona};
-const gl=document.getElementById('gl');
+export const gl=document.getElementById('gl');
 export const R=new T.WebGLRenderer({canvas:gl,antialias:false,powerPreference:'high-performance',stencil:false});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;
 export const S=new T.Scene,cam=new T.PerspectiveCamera(58,1,.06,60);S.background=new T.Color(0x010203);S.fog=new T.FogExp2(0x05080a,.034);S.add(cam);
@@ -29,7 +29,9 @@ function inyecta(m,f){m.onBeforeCompile=s=>{s.uniforms.uLp=U.lp;s.uniforms.uLc=U
 // ---- texturas
 const TL=new T.TextureLoader,cola=[];export const prog={n:0,t:0};
 const pr=p=>{prog.t++;cola.push(p.then(x=>(prog.n++,x)));return p};
-export function tex(n,srgb=true,rep=true,ani=8){const t=new T.Texture;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ani;pr(new Promise((ok,no)=>new T.ImageLoader().load('a/'+n+'.webp',i=>{t.image=i;t.needsUpdate=true;ok()},undefined,()=>no(Error('No cargó '+n)))));return t}
+// en móvil, relieve y brillo a 512: la mitad de memoria gráfica sin que se note
+const cabe=(n,i)=>{if(!tactil||!/_[nr]$/.test(n)||i.width<=512)return i;const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*i.height/i.width);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return c};
+export function tex(n,srgb=true,rep=true,ani=8){const t=new T.Texture;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=ani;pr(new Promise((ok,no)=>new T.ImageLoader().load('a/'+n+'.webp',i=>{t.image=cabe(n,i);t.needsUpdate=true;ok()},undefined,()=>no(Error('No cargó '+n)))));return t}
 const gx=n=>{const t=tex(n);t.flipY=false;return t},gn=n=>{const t=tex(n,false);t.flipY=false;return t};
 // ---- mundo
 export const M={};
@@ -82,7 +84,7 @@ function alza(j,bin){for(const m of mundo){S.remove(m);m.geometry.dispose()}mund
 }
 const suelta_=(n,lm)=>new Promise((ok,no)=>new T.ImageLoader().load('a/'+n+'.webp',i=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;if(lm){t.generateMipmaps=false;t.minFilter=T.LinearFilter}else t.anisotropy=8;t.needsUpdate=true;ok(t)},undefined,()=>no(Error('No cargó '+n))));
 export const precarga=n=>crudo[n]??=Promise.all([fetch(`a/nivel${n}.json`).then(r=>r.json()),bin(`nivel${n}_g`),suelta_('lm'+n,1),suelta_('carteles'+n)]).catch(e=>{crudo[n]=null;throw e});
-export async function nivel(n){const[j,b,lm,ca]=await precarga(n);alza(j,b);M.lm.value=lm;for(const k of['cartel','pantalla','rotulo'])MT[k].map=ca;for(const a of act){a.l=null;a.w=0}nv=n}
+export async function nivel(n){const[j,b,lm,ca]=await precarga(n);alza(j,b);if(M.lm.value!=lm)M.lm.value.dispose();if(MT.cartel.map!=ca)MT.cartel.map.dispose();M.lm.value=lm;for(const k of['cartel','pantalla','rotulo'])MT[k].map=ca;for(const a of act){a.l=null;a.w=0}nv=n}
 export async function carga(av){const iv=setInterval(()=>av(prog.n/prog.t),60);
   try{const[j,bin]=await datos;N=j;for(const q in mods)mods[q].v=(await mods[q]).scene;const A=await ani;
   for(const n in A){const c=A[n];let L=Math.min(c.n,120);const tm=Array.from({length:L},(_,i)=>i*c.dt),tr=[];
